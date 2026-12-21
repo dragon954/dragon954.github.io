@@ -1,0 +1,917 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>人生博客</title><description>欢迎来到我的世界</description><link>https://dragon954.github.io/</link><language>zh_CN</language><item><title>MySQLInstall</title><link>https://dragon954.github.io/posts/mysql-install/</link><guid isPermaLink="true">https://dragon954.github.io/posts/mysql-install/</guid><description>同时安装MySQL5和MySQL8的教程</description><pubDate>Mon, 04 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;MySQL安装类型&lt;/h2&gt;
+&lt;p&gt;MySQL分为&lt;strong&gt;安装版&lt;/strong&gt;和&lt;strong&gt;免安装版（绿色版本）&lt;/strong&gt;&lt;/p&gt;
+&lt;h3&gt;安装版&lt;/h3&gt;
+&lt;p&gt;会自己配置好,意味着简单但比较呆板，可操作空间较小。&lt;/p&gt;
+&lt;h3&gt;zip版&lt;/h3&gt;
+&lt;p&gt;自己选择解压路径后进行配置即可，自己写&lt;strong&gt;my.ini&lt;/strong&gt;文件，并通过命令生成初始用户和数据库，比较灵活，需要配置环境变量。&lt;/p&gt;
+&lt;h2&gt;安装不同版本的MySQL&lt;/h2&gt;
+&lt;p&gt;由于不同的需求，我需要在有MySQL5的基础上安装MySQL8，MySQL5是安装版，MySQL8是免安装版，遇到了一些问题，下面梳理下每一步的注意思路。&lt;/p&gt;
+&lt;h3&gt;先关闭第一个版本的MySQL服务&lt;/h3&gt;
+&lt;p&gt;不关可能会影响后面的初始化，操作如下：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;win&lt;/strong&gt;+&lt;strong&gt;r&lt;/strong&gt;,输入：services.msc开启服务窗口，找到MySQL服务名，选择停止。&lt;/p&gt;
+&lt;h3&gt;解压并新建my.ini文件&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;解压zip文件到不含中文路径的文件夹，文件名应该是mysql-版本号-支持的操作系统，可改名，建议mysql-版本号&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;进入该文件夹（即为下文提到的MySQL安装目录），目录结构为bin、docs……（没有data文件夹）&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;在该文件夹新建my.ini文件，编辑如下内容：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;[mysqld]
+# 设置3306端口,由于已经被mysql5占用，因此改为3307
+port=3307
+# 设置mysql的安装目录，为自己解压到的路径
+basedir=D:\\software\mysql-8.0.32-winx64
+# 设置mysql数据库的数据的存放目录，data文件夹它会自行创建，不要自己手动创建
+datadir= D:\\software\mysql-8.0.32-winx64\Data
+# 允许最大连接数
+max_connections=200
+# 允许连接失败的次数。
+max_connect_errors=10
+# 服务端使用的字符集默认为utf8mb4
+character-set-server=utf8mb4
+# 创建新表时将使用的默认存储引擎
+default-storage-engine=INNODB
+# 默认使用“mysql_native_password”插件认证
+#mysql_native_password
+default_authentication_plugin=mysql_native_password
+[mysql]
+# 设置mysql客户端默认字符集
+default-character-set=utf8mb4
+[client]
+# 设置mysql客户端连接服务端时默认使用的3306端口，同第一点，设置为3307
+port=3307
+default-character-set=utf8mb4
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;安装并初始化&lt;/h3&gt;
+&lt;p&gt;在管理员权限下的命令行界面，在bin目录进行操作：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;搜索cmd(命令行提示符)，右键，以管理员身份运行&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;输入以下命令&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;# 进入D盘
+d:
+# 进入bin目录（MySQL安装目录修改为自己电脑的）
+cd D:\001Download\103_MySQL\mysql-8.0.22\bin
+# 安装，服务名设置为MySQL80是为了不和原版本默认的MySQL服务重名
+# --defaults-file是配置文件路径，根据这个配置文件内容进行安装
+mysqld install MySQL80 --defaults-file=“D:\software\mysql-8.0.34\my.ini”
+# 初始化数据文件，生成data文件夹， -insecure会设置root账号无密码
+mysqld --initialize-insecure --user=mysql
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;该cmd窗口别关&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;启动服务并设置密码&lt;/h3&gt;
+&lt;p&gt;可能是由于已经安装了一个MySQL服务，在第二个MySQL服务右键查看属性会发现可执行文件会默认为第一个安装版本的mysqld.exe文件，需要先进行修改&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;win&lt;/strong&gt;+&lt;strong&gt;r&lt;/strong&gt;,输入：regedit，进入注册表窗口&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;进入以下路径寻找安装的服务的文件夹：计算机\HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;在本文例子中会找到：计算机\HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\MySQL80&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;接着在ImagePath文件中修改可执行文件路径，改为MySQL安装目录中的bin文件夹里面的mysqld.exe文件&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;双击运行bin文件夹里面的mysqld.exe文件，可发现第二个MySQL服务的可执行文件路径已经更改成功&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;接着在安装时的cmd窗口继续进行以下操作&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;# 启动服务
+net start MySQL80
+# 进入MySQL管理界面，由于有两个MySQL服务，需要选择端口号3307
+mysql -h127.0.0.1 -P3307 -uroot -p
+# 修改密码
+use mysql;
+ALTER user root@&apos;localhost&apos; identified by &apos;123456&apos;;
+# 刷新权限
+flush privileges;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;删除MySQL&lt;/h2&gt;
+&lt;p&gt;由于各种各样的原因，需要删除MySQL服务，免安装版步骤如下&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;停止服务（如MySQL80）&lt;/li&gt;
+&lt;li&gt;在cmd窗口执行命令：sc delete &lt;strong&gt;服务名(如MySQL80)&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;在注册表窗口的该路径寻找服务：计算机\HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services&lt;/li&gt;
+&lt;li&gt;将这个文件删除：计算机\HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\&lt;strong&gt;服务名（如MySQL80）&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;重启电脑，就会发现服务窗口中的服务（如MySQL80）已经被删除了，必须重启&lt;/li&gt;
+&lt;/ul&gt;
+</content:encoded></item><item><title>Java的基本程序设计结构</title><link>https://dragon954.github.io/posts/java-basic-programming-structures/</link><guid isPermaLink="true">https://dragon954.github.io/posts/java-basic-programming-structures/</guid><description>从最简单的java应用程序开始，展开对java基础语法的介绍。</description><pubDate>Sat, 04 Nov 2023 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;最简单的Java应用程序&lt;/h2&gt;
+&lt;pre&gt;&lt;code&gt;public class FirstSample {
+  public static void main(String[] args) {
+    System.out.println(&quot;Hello world!&quot;);
+  }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;执行该代码块会在屏幕上打印：Hello world!&lt;/p&gt;
+&lt;h3&gt;Java的规范&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;类名：大驼峰命名法（帕斯卡命名法），每个单词首字母大写,可与数字结合使用&lt;/li&gt;
+&lt;li&gt;源代码的文件名：与公共类名字相同，以.java为扩展名。&lt;/li&gt;
+&lt;li&gt;main方法：类型为public&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;注释&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;单行注释：//代码&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;多行注释：/*代码块*/&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;文档注释：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;/**
+ *代码行1
+ *代码行2
+ *代码行3
+ */
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2&gt;数据类型&lt;/h2&gt;
+&lt;p&gt;java是一种强类型语言，必须为每个变量声明一种数据类型。&lt;/p&gt;
+&lt;h3&gt;4种整型&lt;/h3&gt;
+&lt;p&gt;整型相当于整数，指没有小数部分的数值，可以为负数。不同整型的区别在于申请用来存储数据的空间大小不同。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;类型&lt;/th&gt;
+&lt;th&gt;存储大小&lt;/th&gt;
+&lt;th&gt;取值范围&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;byte&lt;/td&gt;
+&lt;td&gt;1字节=8bit(位)&lt;/td&gt;
+&lt;td&gt;-128~127&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;short&lt;/td&gt;
+&lt;td&gt;2字节&lt;/td&gt;
+&lt;td&gt;-32768~32767&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;int&lt;/td&gt;
+&lt;td&gt;4字节&lt;/td&gt;
+&lt;td&gt;约在正负21亿之间&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;long&lt;/td&gt;
+&lt;td&gt;8字节&lt;/td&gt;
+&lt;td&gt;很大&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;当你不想用十进制表达数值时，用十进制的数字加上前后缀即可表示不同进制。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;进制&lt;/th&gt;
+&lt;th&gt;表示方法&lt;/th&gt;
+&lt;th&gt;32的表示&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;二进制&lt;/td&gt;
+&lt;td&gt;前缀0b或0B&lt;/td&gt;
+&lt;td&gt;0b100_000&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;八进制&lt;/td&gt;
+&lt;td&gt;前缀0&lt;/td&gt;
+&lt;td&gt;040&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;十六进制&lt;/td&gt;
+&lt;td&gt;前缀p&lt;/td&gt;
+&lt;td&gt;p20&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;2种浮点型&lt;/h3&gt;
+&lt;p&gt;表示有小数部分的数值。根据精度（小数位数）分为两种类型。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;类型&lt;/th&gt;
+&lt;th&gt;存储大小&lt;/th&gt;
+&lt;th&gt;取值范围&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;float&lt;/td&gt;
+&lt;td&gt;4字节&lt;/td&gt;
+&lt;td&gt;大约有效位数6~7位&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;double&lt;/td&gt;
+&lt;td&gt;8字节&lt;/td&gt;
+&lt;td&gt;大约有效位数6~7位&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;字符类型&lt;/h3&gt;
+&lt;p&gt;字符类型char原本用来表示单个字符，现在有一些Unicode字符需要两个char值来表示。char类型的字面值需要用单引号括起来。char类型的值可以用十六进制表示，需要用\u作为前缀转义。&lt;/p&gt;
+&lt;p&gt;下面是特殊字符的转义序列&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;转义序列&lt;/th&gt;
+&lt;th&gt;名称&lt;/th&gt;
+&lt;th&gt;Unicode值&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;\b&lt;/td&gt;
+&lt;td&gt;退格&lt;/td&gt;
+&lt;td&gt;\u0008&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;\t&lt;/td&gt;
+&lt;td&gt;制表&lt;/td&gt;
+&lt;td&gt;\u0009&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;\n&lt;/td&gt;
+&lt;td&gt;换行&lt;/td&gt;
+&lt;td&gt;\u000a&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;\r&lt;/td&gt;
+&lt;td&gt;回车&lt;/td&gt;
+&lt;td&gt;\u000d&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;\“&lt;/td&gt;
+&lt;td&gt;双引号&lt;/td&gt;
+&lt;td&gt;\u0022&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;\‘&lt;/td&gt;
+&lt;td&gt;单引号&lt;/td&gt;
+&lt;td&gt;\u0027&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;\\&lt;/td&gt;
+&lt;td&gt;反斜杠&lt;/td&gt;
+&lt;td&gt;\u005c&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;布尔类型&lt;/h3&gt;
+&lt;p&gt;boolean类型有两个值：false和true，用来判定逻辑条件。整型和boolean之间不能相互转换。&lt;/p&gt;
+&lt;h2&gt;变量与常量&lt;/h2&gt;
+&lt;h3&gt;变量类型&lt;/h3&gt;
+&lt;p&gt;每个变量都有一个数据类型。声明时，类型位于变量名之前。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;int number
+double number2
+int[] numbers
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;变量初始化&lt;/h3&gt;
+&lt;p&gt;初始化时用等号赋值，也可以在声明时就初始化。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;number = 1;
+int number3 = 2;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;常量关键字&lt;/h3&gt;
+&lt;p&gt;Java用关键字final指示常量，表示只能被赋值一次。习惯上常量名全大写。&lt;/p&gt;
+&lt;h3&gt;类常量&lt;/h3&gt;
+&lt;p&gt;使用static 在main方法外修饰常量，则该类的任何方法都可以使用这个常量。&lt;/p&gt;
+&lt;p&gt;使用public 修饰类常量，则其他类的方法也可以使用这个常量。&lt;/p&gt;
+&lt;h3&gt;枚举类型&lt;/h3&gt;
+&lt;p&gt;有时候，变量的取值只在一个有限的集合内。在变量中很可能保存的是一个错误的值。针对这种情况， 可以自定义枚举类型。枚举类型包括有限个命名的值。 如：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;enum Size{ SMALL, MEDIUM, LARGE, EXTRA.LARCE };
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;现在可以声明这种类型的变量：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;Size s = Size.MEDIUM;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Size 类型的变量只能存储这个类型声明中给定的某个枚举值，或者 null 值，null 表示这个变量没有设置任何值。&lt;/p&gt;
+&lt;h2&gt;运算符&lt;/h2&gt;
+&lt;h3&gt;算术运算符&lt;/h3&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;符号&lt;/th&gt;
+&lt;th&gt;名称&lt;/th&gt;
+&lt;th&gt;用法&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;+&lt;/td&gt;
+&lt;td&gt;加&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;-&lt;/td&gt;
+&lt;td&gt;减&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;*&lt;/td&gt;
+&lt;td&gt;乘&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;//&lt;/td&gt;
+&lt;td&gt;除&lt;/td&gt;
+&lt;td&gt;当两个操作数都是整数时表示整数除法，否则表示浮点除法&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;%&lt;/td&gt;
+&lt;td&gt;取模（求余）&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;结合赋值和运算符&lt;/h3&gt;
+&lt;p&gt;可以在赋值中使用二元运算符，这是一种很方便的简写形式。&lt;/p&gt;
+&lt;p&gt;x += 4 等价于 x = x + 4。&lt;/p&gt;
+&lt;p&gt;注意这是右结合，也就是说，右边的会先算，如&lt;/p&gt;
+&lt;p&gt;a += b += c 等价于 a = a + (b + c)&lt;/p&gt;
+&lt;h3&gt;自增自减运算符&lt;/h3&gt;
+&lt;p&gt;n++ 等价于 n += 1&lt;/p&gt;
+&lt;p&gt;n– 等价于 n -= 1&lt;/p&gt;
+&lt;h3&gt;关系运算符&lt;/h3&gt;
+&lt;p&gt;== 检测数值是否相等，相等返回true&lt;/p&gt;
+&lt;p&gt;!= 检查数值是否不相等,不相等返回true&lt;/p&gt;
+&lt;p&gt;&amp;gt;、&amp;lt;、&amp;gt;=、&amp;lt;=同理&lt;/p&gt;
+&lt;h3&gt;逻辑运算符&lt;/h3&gt;
+&lt;p&gt;逻辑运算符是短路设计，只要第一个关系运算可以确定表达式的值，就不判断第二个关系运算的结果。&lt;/p&gt;
+&lt;p&gt;&amp;amp;&amp;amp;、||、！&lt;/p&gt;
+&lt;h3&gt;三元运算符&lt;/h3&gt;
+&lt;p&gt;condition ? expression1 : expression2&lt;/p&gt;
+&lt;p&gt;条件为真则返回expression1的值，否则返回expression2的值。&lt;/p&gt;
+&lt;p&gt;x &amp;lt; y ? y - x : x - y; //返回x与y的差的绝对值。&lt;/p&gt;
+&lt;h3&gt;位运算符&lt;/h3&gt;
+&lt;p&gt;了解位运算需要先了解机器码与真值、原码反码与补码&lt;/p&gt;
+&lt;h4&gt;机器码与真值&lt;/h4&gt;
+&lt;h4&gt;原码、反码、补码&lt;/h4&gt;
+&lt;h4&gt;位运算&lt;/h4&gt;
+&lt;p&gt;处理整型类型时，可以直接对组成整型数值的各个位完成操作。位运算符包括：&lt;/p&gt;
+&lt;p&gt;&amp;amp; (“and”)&lt;/p&gt;
+&lt;p&gt;| (“or”)&lt;/p&gt;
+&lt;p&gt;^ (“XOr”)&lt;/p&gt;
+&lt;p&gt;~ (“not”)&lt;/p&gt;
+&lt;h3&gt;移位运算符&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&amp;gt;&amp;gt;&lt;/li&gt;
+&lt;li&gt;&amp;lt;&amp;lt;&lt;/li&gt;
+&lt;li&gt;&amp;gt;&amp;gt;&amp;gt;&lt;/li&gt;
+&lt;li&gt;&amp;lt;&amp;lt;&amp;lt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;数字函数与常量&lt;/h3&gt;
+&lt;p&gt;通常调用数字函数和常量需要前缀”Math.”，但是只要在源文件静态导入就不用了。代码如下&lt;/p&gt;
+&lt;p&gt;import static java.lang.Math.*;&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;函数名&lt;/th&gt;
+&lt;th&gt;含义&lt;/th&gt;
+&lt;th&gt;备注&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;pow(a,b)&lt;/td&gt;
+&lt;td&gt;幂函数&lt;/td&gt;
+&lt;td&gt;pow(2,3)表示2的3次方&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;sqrt(x)&lt;/td&gt;
+&lt;td&gt;算术平方根函数&lt;/td&gt;
+&lt;td&gt;sqrt(4)表示4的算术平方根&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;floorMod(被除数,除数)&lt;/td&gt;
+&lt;td&gt;取余函数&lt;/td&gt;
+&lt;td&gt;对于负数也可以得到负余数&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;td&gt;三角函数&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;sin(x)&lt;/td&gt;
+&lt;td&gt;含义&lt;/td&gt;
+&lt;td&gt;备注&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;cos(x)&lt;/td&gt;
+&lt;td&gt;含义&lt;/td&gt;
+&lt;td&gt;备注&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;tan(x)&lt;/td&gt;
+&lt;td&gt;含义&lt;/td&gt;
+&lt;td&gt;备注&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;atan(x)&lt;/td&gt;
+&lt;td&gt;含义&lt;/td&gt;
+&lt;td&gt;备注&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;td&gt;对数函数&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;log(x)&lt;/td&gt;
+&lt;td&gt;以自然对数为底&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;log10(x)&lt;/td&gt;
+&lt;td&gt;以10为底&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;exp(x)&lt;/td&gt;
+&lt;td&gt;指数函数&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;两个表示派和e常量的近似值：&lt;/p&gt;
+&lt;p&gt;PI、E&lt;/p&gt;
+&lt;h3&gt;数值类型之间的转换&lt;/h3&gt;
+&lt;p&gt;经常需要将一种数值类型转换为另一种数值类型。下面介绍合法的转换及其精度损失情况。&lt;/p&gt;
+&lt;p&gt;占据空间小的数值类型转化为大的不损失精度：&lt;/p&gt;
+&lt;p&gt;byte-&amp;gt;short-&amp;gt;int-&amp;gt;long&lt;/p&gt;
+&lt;p&gt;char-&amp;gt;int&lt;/p&gt;
+&lt;p&gt;int-&amp;gt;double&lt;/p&gt;
+&lt;p&gt;float-&amp;gt;double&lt;/p&gt;
+&lt;p&gt;否则损失精度：&lt;/p&gt;
+&lt;p&gt;int-&amp;gt;float&lt;/p&gt;
+&lt;p&gt;long-&amp;gt;float&lt;/p&gt;
+&lt;p&gt;long-&amp;gt;double&lt;/p&gt;
+&lt;p&gt;二元计算经常会发生数值类型转换&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;如果两个操作数中有一个是 double 类型， 另一个操作数就会转换为 double 类型。&lt;/li&gt;
+&lt;li&gt;否则，如果其中一个操作数是 float 类型，另一个操作数将会转换为 float 类型。&lt;/li&gt;
+&lt;li&gt;否则， 如果其中一个操作数是 long 类型， 另一个操作数将会转换为 long 类型。&lt;/li&gt;
+&lt;li&gt;否则， 两个操作数都将被转换为 int 类型。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;强制类型转换&lt;/h3&gt;
+&lt;p&gt;在计算时接受精度损失可以进行cast(强制类型转换)，用法如下：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;double x = 9.997;
+int nx = (int)x;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这样子nx的值就是整数部分的9。如果想四舍五入则先用Math.round()方法，由于该方法的返回值类型是long，long转为int是不合法的，因此仍然需要强制类型转换。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;int nx = (int)Math.round(x);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;大数&lt;/h2&gt;
+&lt;p&gt;如果基本的整数和浮点数精度不能够满足需求， 那么可以使用java.math 包中的两个类：Biglnteger 和 BigDecimaL 这两个类可以处理包含任意长度数字序列的数值。&lt;/p&gt;
+&lt;h3&gt;BigInteger、BigDecimal的作用&lt;/h3&gt;
+&lt;p&gt;Biglnteger 类实现了任意精度的整数运算， BigDecimal 实现了任意精度的浮点数运算。&lt;/p&gt;
+&lt;h3&gt;BigInteger、BigDecimal的用法&lt;/h3&gt;
+&lt;p&gt;使用静态的 valueOf方法可以将普通的数值转换为大数值。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;BigInteger a = BigInteger.valueOf(100);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;处理大数值需要使用大数值类中的 add 和 multiply 方法。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;BigInteger c = a.add(b);//c = a + b
+BigInteger d = c.multiply(b.add(BigInteger.valueOf(2)));//d = c * (b + 2)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;数组&lt;/h2&gt;
+&lt;p&gt;数组是一种数据结构， 用来存储同一类型值的集合。通过一个整型下标可以访问数组中的每一个值。&lt;/p&gt;
+&lt;h3&gt;数组声明&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;int[] a = new int[number];//不要求number是常量
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;数组初始化&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;默认初始化：数字数组所有元素初始化为0，boolean数值初始化为false，对象数组初始化为null。&lt;/li&gt;
+&lt;li&gt;人为初始化：可在声明时初始化，如：&lt;code&gt;int[] smallPrimes = {2, 3, 5, 7}&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;初始化匿名数组：&lt;code&gt;new int[] {17, 19, 23, 29}&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;数组拷贝&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;引用拷贝：使用等号，两个变量引用同一个数组&lt;/li&gt;
+&lt;li&gt;值拷贝：Arrays.copyOf(原数组，新数组的长度)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;命令行参数&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;public static void main(String[] args) {}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;运行类等价于运行main方法，因此在命令行运行时可以给args赋值，如&lt;/p&gt;
+&lt;p&gt;java 类名 参数一的值 参数二的 参数三&lt;/p&gt;
+&lt;h3&gt;数组排序&lt;/h3&gt;
+&lt;p&gt;对数值型数组进行排序， 可以使用 Arrays 类中的 sort 方法：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;int[] a = new int[10000];
+Arrays.sort(a)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;多维数组&lt;/h3&gt;
+&lt;p&gt;多维数组将使用多个下标访问数组元素， 它适用于表示表格或更加复杂的排列形式。其本质是一维数组的元素是一维数组。&lt;/p&gt;
+&lt;p&gt;声明&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;double[][] balances;&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;初始化&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;balances = new double[][];&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;遍历&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;for (double[] row: balances) {
+  //print table row
+  for (double b: row)
+  // %10.2指将浮点数从左往右占10个位，其中小数点后占两位，不够则后面用空格占位
+  // 打印数组要用printf方法，而不是println
+    System.out.printf(&quot;%10.2f&quot;,b);
+  }
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;字符串&lt;/h2&gt;
+&lt;p&gt;事实上，Java字符串就是Unicode字符序列。Java没有内置的字符串类型，而是在标准Java类库中提供了一个预定义类String。每个用双引号括起来的字符串都是该类的一个实例。&lt;/p&gt;
+&lt;h3&gt;长度——码点与代码单元&lt;/h3&gt;
+&lt;p&gt;Java 字符串由 char 值序列组成,length()将返回采用 UTF-16 编码表示的给定字符串所需要的代码单元数量。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;String greeting = &quot;Hello&quot;;
+int n = greeting.length(); //is 5
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;要想得到实际长度(字符个数)，即码点数量：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;int cpCount = greeting.codePointCount(0, greeting.length());
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;一般（不含辅助字符时）代码单元数量与码点数量相同。&lt;/p&gt;
+&lt;h3&gt;空串与Null串&lt;/h3&gt;
+&lt;p&gt;空串是一个字符串对象，长度为0，内容为空，而null是一个特殊的值，表示没有对象与该变量关联。检查一个字符串是否为空可以用：&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;if(str.length() == 0)&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;或&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;if(str.equals(&quot;&quot;))&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;想判断一个字符串变量不为空也不为null：&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;if(str != null &amp;amp;&amp;amp; str.length() != 0)&lt;/code&gt;&lt;/p&gt;
+&lt;h3&gt;截取&lt;/h3&gt;
+&lt;p&gt;String类的substring方法可以从一个较大的字符串中提取出一个子串&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;String greeting = &quot;Hello&quot;;
+String s = greeting.substring(0,3);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;创建了一个由字符串”Hel”组成的字符串。显然，从0开始计数，直到3前面为止，是左开右闭区间。&lt;/p&gt;
+&lt;h3&gt;拼接&lt;/h3&gt;
+&lt;h4&gt;+号拼接字符串&lt;/h4&gt;
+&lt;p&gt;Java允许用’+’拼接两个字符串。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;String expletive = &quot;Expletive&quot;;
+String PG13 = &quot;deleted&quot;;
+String message = expletive + PG13;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;message的值为:Expletivedeleted。这种拼接通常发生在输出语句，如：&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;System.out.println(&quot;This answer is &quot; + answer);&lt;/code&gt;&lt;/p&gt;
+&lt;h4&gt;join方法拼接字符串&lt;/h4&gt;
+&lt;p&gt;如果需要把多个字符串放在一起， 用一个定界符分隔，可以使用静态 join 方法：&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;String all = String.join(&quot; / &quot;, &quot;S&quot;, &quot;M&quot;, &quot;L&quot;, &quot;XL&quot;);&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;all的值为：S / M / L / XL&lt;/p&gt;
+&lt;h3&gt;检测字符串是否相等&lt;/h3&gt;
+&lt;p&gt;检测字符串是否每个字符都相等采用equals()方法，返回true或false。该方法的比较对象可以是字符串变量，也可以是字符串常量。如：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;a.euqals(b);
+&quot;Hello&quot;.equals(greeting);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;检测字符串相等时想忽略大小写可用equalsIgnoreCase()方法。&lt;/p&gt;
+&lt;p&gt;强烈建议不用==检测两个字符串是否相等！该运算符只能确定两个字符串是否是同一个字符串对象/字符串常量。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;String greeting = &quot;Hello&quot;;
+if(gretting.substring(0,3) == &quot;Hel&quot;)
+//probably false
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;修改字符串&lt;/h3&gt;
+&lt;p&gt;String 类没有提供用于修改字符串的方法。如果想修改字符串，需要提取要的字符串，再拼接上替换的字符串：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;String greeting = &quot;Hello&quot;;
+//想把Hello变成Help!
+greeting = greeting.substring(0,3) + &quot;p!&quot;;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;由于String不能修改，因此在Java文档里将String类对象称为不可变字符串，字符串“ Hello” 永远包含字符 H、 e、1、 1 和 o 的代码单元序列， 而不能修改其中的任何一个字符。当然，可以修改字符串变量，让它引用另一个字符串。&lt;/p&gt;
+&lt;h3&gt;可变字符串&lt;/h3&gt;
+&lt;p&gt;有时需要由较短的字符串构建字符串，如按键或来自文件中的单词，但每次连接字符串都会重新构建一个新的String对象，既耗时又浪费空间，使用可变字符串StringBuilder类可避免这个问题。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;StringBuilder builder = new StringBuilder();
+builder.append(ch); //为builder变量添加字符串ch
+builder.append(str); //在ch后面添加str
+String completedString = builder.toString(); //利用StringBuilder对象得到同字符序列的String对象
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;输入输出&lt;/h2&gt;
+&lt;p&gt;用于输入输出的类是Scanner类，源代码在java.util包中，需要在文件开头使用关键字import加载包。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;import java.util.*;&lt;/code&gt;&lt;/p&gt;
+&lt;h3&gt;键盘输入&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;//首先构造Scanner对象，并与“标准输入流”System.in关联：
+Scanner in = new Scanner(System.in);
+//接着调用实例Scanner类的方法实现输入：
+System.out.print(&quot;What is your name?&quot;);
+int age = in.nextInt(); //从键盘读取一个整数
+String firstName = in.next(); //读取一个单词（以空白作为分隔符）
+String name = in.nextline(); //读取一行
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;控制台格式化输出&lt;/h3&gt;
+&lt;p&gt;Java SE 5.0沿用了C语言库函数中的printf方法：&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;System.out.printf(&quot;%8.2f&quot;, x);&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;用8个字符的宽度和小数点后两位字符的精度打印x。也就是说，打印输出一个空格和7个字符:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;(一个空格)3333.33&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;在printf中，可以使用多个参数，例如：&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;System.out.printf(&quot;Hello,%s. Next year, you&apos;ll be %d&quot;, name,age);&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;每一个以%字符开始的格式说明符都用相应的参数替换。格式说明符尾部的转换符将告诉计算机被格式化的数值类型：f 表示浮点数，s 表示字符串，d 表示十进制整数。&lt;/p&gt;
+&lt;h3&gt;控制格式化输出的标志&lt;/h3&gt;
+&lt;p&gt;标志可以控制格式化输出。如，逗号标志增加了分隔符：&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;System.out.printf(&quot;%,.2f&quot;, 1000 / 3.0);&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;打印&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;3,333.33&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;可以使用多个标志，如，”%,(.3f” 使用分组的分隔符并将负数扩在括号内。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;标志&lt;/th&gt;
+&lt;th&gt;作用&lt;/th&gt;
+&lt;th&gt;举例&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;+&lt;/td&gt;
+&lt;td&gt;打印正数和负数的符号&lt;/td&gt;
+&lt;td&gt;+3333.33&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;空格&lt;/td&gt;
+&lt;td&gt;在正数之前添加空格&lt;/td&gt;
+&lt;td&gt;3333.33&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;0&lt;/td&gt;
+&lt;td&gt;数字前面补0&lt;/td&gt;
+&lt;td&gt;003333.33&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;-&lt;/td&gt;
+&lt;td&gt;左对齐&lt;/td&gt;
+&lt;td&gt;|3333.33 |&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;(&lt;/td&gt;
+&lt;td&gt;将负数括在括号内&lt;/td&gt;
+&lt;td&gt;(3333.33)&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;,&lt;/td&gt;
+&lt;td&gt;添加分组分隔符&lt;/td&gt;
+&lt;td&gt;3,333.33&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;#（对于f格式）&lt;/td&gt;
+&lt;td&gt;包含小数点&lt;/td&gt;
+&lt;td&gt;3,333.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;#(对于x或0格式)&lt;/td&gt;
+&lt;td&gt;添加前缀0x或0&lt;/td&gt;
+&lt;td&gt;0xcafe&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;$&lt;/td&gt;
+&lt;td&gt;给定被格式化的参数索引。例如,%l$d, ％l$x将以十进制和&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;十六进制格式打印第1个参数&lt;/td&gt;
+&lt;td&gt;159 9F&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&amp;lt;&lt;/td&gt;
+&lt;td&gt;格式化前面说明的数值。 例如，％d%&amp;lt;X 以十进制和十六进制&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;打印同一个数值&lt;/td&gt;
+&lt;td&gt;159 9F&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;文件输入与输出&lt;/h3&gt;
+&lt;h4&gt;读取文件——文件输入&lt;/h4&gt;
+&lt;p&gt;构建该文件的Scanner对象，如果文件名包含反斜杠，则需要再加一个反斜杠转义。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;Scanner in = new Scanner(Paths.get(&quot;myfile.txt&quot;,&quot;UTF-8&quot;));&lt;/code&gt;&lt;/p&gt;
+&lt;h4&gt;写入文件——文件输出&lt;/h4&gt;
+&lt;p&gt;构造PrintWriter对象。如果文件不存在则创建该文件。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;PrintWriter out = new PrintWriter(&quot;mynewfile.txt&quot;,&quot;UTF-8&quot;);&lt;/code&gt;&lt;/p&gt;
+&lt;h2&gt;控制流程&lt;/h2&gt;
+&lt;h3&gt;块作用域&lt;/h3&gt;
+&lt;p&gt;块，即复合语句。是指由一对大括号括起来的若干条简单的Java语句。块确定了变量的作用域。一个块可以嵌套在另一个块中，不能在嵌套的两个块中声明同名的变量。&lt;/p&gt;
+&lt;h3&gt;分支语句——条件语句&lt;/h3&gt;
+&lt;h4&gt;if语句&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;if(condition) {
+  statement1；
+  statement2；
+  ...
+} else if(condition2) {
+  statement3;
+  statement4;
+  ...
+} else {
+  statement5;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;switch语句&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;switch (choice) {
+  case 1: {
+    statement1；
+    statement2；
+    ...
+    break;
+  }
+  case 2: {
+    statement1；
+    statement2；
+    ...
+    break;
+  }
+  ...
+  default: {
+    statement1；
+    statement2；
+    ...
+    break;
+  }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;case标签可以是：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;类型为 char、byte、 short 或 int 的常量表达式。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;枚举常量。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;字符串字面量（如：”yes”）。&lt;/p&gt;
+&lt;p&gt;若是没有break语句，switch将从与选项值相匹配的case标签处开始执行直到遇到break语句或者switch语句执行结束。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;循环语句&lt;/h3&gt;
+&lt;p&gt;循环意味着反复重复一段代码，直到满足跳出循环的条件。当使用break时，可以跳出一层循环，当使用continue时可以跳过该层循环的该次循环剩下的代码。&lt;/p&gt;
+&lt;h4&gt;while 循环&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;while(condition) {
+  statement1;
+  statement2；
+  ...
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;dowhile 循环&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;do {
+  statement1;
+  statement2；
+  ...
+}while(condition);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;for 循环&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;for (int i = 0; i &amp;lt; number; i++) {
+  statement1;
+  tatement2；
+  ...
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;foreach循环&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;for each element in a,对a数组的每一个元素都进行一次该循环。
+  for (emementType element: a) {
+    statement1;
+  }
+&lt;/code&gt;&lt;/pre&gt;
+</content:encoded></item><item><title>Java程序设计环境</title><link>https://dragon954.github.io/posts/java-programming-environment/</link><guid isPermaLink="true">https://dragon954.github.io/posts/java-programming-environment/</guid><description>程序员开发java程序需要下载的工具介绍。</description><pubDate>Fri, 03 Nov 2023 00:00:00 GMT</pubDate><content:encoded>&lt;h1&gt;Java开发工具包&lt;/h1&gt;
+&lt;h2&gt;下载JDK&lt;/h2&gt;
+&lt;p&gt;相关术语&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;术语名&lt;/th&gt;
+&lt;th&gt;缩写&lt;/th&gt;
+&lt;th&gt;解释&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Java Development Kit&lt;/td&gt;
+&lt;td&gt;JDK&lt;/td&gt;
+&lt;td&gt;编写Java程序的程序员使用的软件&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Java Runtime Environment&lt;/td&gt;
+&lt;td&gt;JRE&lt;/td&gt;
+&lt;td&gt;运行Java程序的用户使用的软件&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Software Development Kit&lt;/td&gt;
+&lt;td&gt;SDK&lt;/td&gt;
+&lt;td&gt;过时的术语，指1998~2006年间的JDK&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Java2&lt;/td&gt;
+&lt;td&gt;J2&lt;/td&gt;
+&lt;td&gt;SDK别称&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Java Standard Edition&lt;/td&gt;
+&lt;td&gt;JavaSE&lt;/td&gt;
+&lt;td&gt;用于桌面或简单服务器应用的标准版Java平台&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Java Enterprise Edition&lt;/td&gt;
+&lt;td&gt;JavaEE&lt;/td&gt;
+&lt;td&gt;用于复杂服务器应用的企业版Java平台&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Java FX&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;td&gt;用于图形化用户界面实现的工具包&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;blockquote&gt;
+&lt;p&gt;为了反映jdk1.2的重大改进，Java平台更名为Java2，包括的版本号为：1.2~1.5。&lt;/p&gt;
+&lt;p&gt;2006年版本号得到简化，取消了Java2的平台称谓，平台称谓与jdk版本统一：Java SE 6即为jdk1.6。&lt;/p&gt;
+&lt;p&gt;目前常用、较稳定的是&lt;strong&gt;Java SE 8&lt;/strong&gt;，即&lt;strong&gt;jdk1.8&lt;/strong&gt;，故下载该版本即可。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2&gt;安装JDK&lt;/h2&gt;
+&lt;p&gt;JDK路径后续需要用到，最好不要包含中文以及空格。&lt;/p&gt;
+&lt;h2&gt;解压库源文件&lt;/h2&gt;
+&lt;p&gt;java的源文件代码较多，jdk将其压缩为src.zip文件保存在jdk/src.zip中，我们需要将其解压在jdk/src方便使用&lt;/p&gt;
+&lt;h2&gt;Java程序的运行流程&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;编写源文件&lt;/p&gt;
+&lt;p&gt;安装java语法规范编写的程序即为源文件&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;生成字节码&lt;/p&gt;
+&lt;p&gt;存放在bin目录下的编译器（javac.exe）用源文件生成字节码文件（类名.class）&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;执行&lt;/p&gt;
+&lt;p&gt;存放在bin目录下的运行器（java.exe）启动Java虚拟机(JVM)进程运行字节码文件，这个时候除了源文件生成的字节码文件，往往需要JDK自带的库源文件生成的字节码文件辅助执行程序。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2&gt;配置环境变量&lt;/h2&gt;
+&lt;p&gt;运行java程序有两个不便操作：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;用户需要进入jdk/bin目录启动两个.exe文件&lt;/li&gt;
+&lt;li&gt;JVM需要根据路径访问源文件生成的.class文件&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;因此我们将存放以上文件的路径配置在两个系统环境变量里面：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;path：Windows查找.exe文件的路径&lt;/li&gt;
+&lt;li&gt;classpath（需要用户新建该变量）: jvm查找.class文件的路径_.;%JAVA_HOME%\lib;%JAVA_HOME%\lib\tools.jar_,其中*%JAVA_HOME%*为jdk的路径&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h1&gt;运行java语句的3个途径&lt;/h1&gt;
+&lt;h2&gt;命令行工具&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;打开终端窗口&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;进入编写的java文件（.java）的目录&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;依次输入以下命令&lt;/p&gt;
+&lt;p&gt;javac 文件名.java&lt;/p&gt;
+&lt;p&gt;java 文件名&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;等待执行&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2&gt;集成开发环境&lt;/h2&gt;
+&lt;h3&gt;什么是集成开发环境&lt;/h3&gt;
+&lt;p&gt;集成开发环境,Integrated Development Environment(IDE)是一种用于构建应用程序的软件，可将常用的开发人员工具合并到单个图形用户界面（GUI）中。&lt;/p&gt;
+&lt;p&gt;ide通常由以下几部分组成：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;源代码编辑器：一个旨在帮助开发人员轻松编写软件代码的文本编辑器，特色功能包括：视觉提示突出显示语法（&lt;strong&gt;代码高亮&lt;/strong&gt;）、特定编程语言的&lt;strong&gt;自动补全&lt;/strong&gt;功能、检查正在编写的代码是否存在错误（&lt;strong&gt;预编译&lt;/strong&gt;）。&lt;/li&gt;
+&lt;li&gt;本地构建版本自动化：这些实用工具可以在创建软件的本地构建版本时自动执行简单的可重复任务，如将计算机源代码编译成二进制代码、封装二进制代码、运行自动测试。&lt;/li&gt;
+&lt;li&gt;调试器：一个用于测试其他程序的程序，它能以图形方式显示原始代码中的错误位置。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;JAVA常用ide&lt;/h3&gt;
+&lt;p&gt;IntelliJ IDEA、Eclipse、NetBeans。&lt;/p&gt;
+&lt;h3&gt;ide开发java程序的基础流程&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;new project&lt;/li&gt;
+&lt;li&gt;创建.java文件&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2&gt;JShell&lt;/h2&gt;
+&lt;p&gt;Java9新增的交互式编程环境，可以无需类和方法执行java语句，但是不可持久化。&lt;/p&gt;
+</content:encoded></item><item><title>趣味经济学</title><link>https://dragon954.github.io/posts/economics/</link><guid isPermaLink="true">https://dragon954.github.io/posts/economics/</guid><description>做一件事情的真正成本是什么？是你为它付出了什么吗？</description><pubDate>Thu, 02 Nov 2023 00:00:00 GMT</pubDate><content:encoded>&lt;h1&gt;什么是经济学：选择的科学&lt;/h1&gt;
+&lt;blockquote&gt;
+&lt;p&gt;经济学是经世济民之学。意思是，经济学是经营管理世界、救济贫困百姓的学说。&lt;/p&gt;
+&lt;p&gt;后来学者们给了它更加形象的定义：经济学是研究管理与选择稀缺资源的科学。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;时间、资本、自然资源、制度都是稀缺资源的一种，我们如何支配这些资源，就取决于我们的选择。任何选择都有成本，鱼与熊掌不可兼得，由此有了经济学最伟大的概念之一，机会成本。&lt;/p&gt;
+&lt;h2&gt;机会成本&lt;/h2&gt;
+&lt;h3&gt;什么是机会成本&lt;/h3&gt;
+&lt;p&gt;做一件事情的真正成本是什么？是你为它付出了什么吗？其实是你为它放弃了什么。你本来有获取其他收获的机会，但是当你选择做这件事情，你就失去了那些机会，这便是这件事情的机会成本。&lt;/p&gt;
+&lt;h3&gt;机会成本的不可叠加性&lt;/h3&gt;
+&lt;p&gt;当你犹豫看书、打球还是兼职时，对于看书而言，机会成本并不是打球与兼职收获的总和，而是二者的最大收获者。因为即便你不看书，你也并不能同时选择打球与兼职两个机会，而是只能选择一种机会。&lt;/p&gt;
+&lt;h1&gt;为什么要学习经济学：认识世界，做出决策&lt;/h1&gt;
+&lt;p&gt;当我们想做出选择，则必然要有对当前局势的分析。疫情期间是否需要屯口罩，储蓄还是投资等问题，都需要我们对世界局势有所了解。而经济学的研究问题之一就是世界的经营管理，那么意味着你在学习经济学的过程中对世界运转的理解也会更加深刻，因此会增加做出较优决策的概率。&lt;/p&gt;
+</content:encoded></item></channel></rss>
